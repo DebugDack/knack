@@ -453,9 +453,19 @@ function CROPPED(api){
   const ana=document.createElement('canvas');ana.width=ana.height=300;const ax=ana.getContext('2d',{willReadFrequently:true});
   let SET,picks,i=0,total=0,lv,view,target,focus,mc,over,res=[],img,W,H;
   const loadImg=(u,cors)=>new Promise(res=>{const im=new Image();if(cors)im.crossOrigin='anonymous';let done=false;const fin=v=>{if(!done){done=true;res(v)}};im.onload=()=>fin(im);im.onerror=()=>fin(null);setTimeout(()=>fin(null),8000);im.src=u});
+  /* never repeat a photo until you've seen them all (remembered in this browser) */
+  S.seen=S.seen||{};
+  const seenList=()=>Array.isArray(S.seen.cropped)?S.seen.cropped:(S.seen.cropped=[]);
+  const markSeen=p=>{const l=seenList();if(!l.includes(p.u)){l.push(p.u);save()}};
   function choose(set){
-    const order=api.mode==='daily'?shuffle(rng(4243),[...set.keys()]):shuffle(r,[...set.keys()]);
-    return[...Array(count)].map((_,k)=>set[order[(api.mode==='daily'?(DAYNO-1)*count+k:k)%set.length]]);
+    if(api.mode==='daily'){const order=shuffle(rng(4243),[...set.keys()]);return[...Array(count)].map((_,k)=>set[order[((DAYNO-1)*count+k)%set.length]])}
+    let seen=new Set(seenList()),fresh=shuffle(r,set.filter(p=>!seen.has(p.u)));
+    if(fresh.length<count){
+      /* all seen: start a new cycle, but keep the most recent ones out of the next game */
+      const recent=new Set(seenList().slice(-count*2));S.seen.cropped=fresh.map(p=>p.u);save();
+      fresh=fresh.concat(shuffle(r,set.filter(p=>!fresh.includes(p)&&!recent.has(p.u))));
+    }
+    return fresh.slice(0,count);
   }
   function _unused(e){const c=document.createElement('canvas');c.width=c.height=600;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,600);x.font='480px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,300,320);return c}
   /* pick a spot with real detail near the middle of the photo */
@@ -495,7 +505,7 @@ function CROPPED(api){
     ctx.fillStyle='#f4f4f4';ctx.fillRect(0,0,400,400);panel.innerHTML='<div class="msg">Loading picture…</div>';
     const ok=await load(target);if(target!==me)return;
     if(!ok){if(!target.retried){target.retried=1;return round()}panel.innerHTML='<div class="msg">Couldn’t load the photo. Check your connection and press Play again.</div>';return}
-    focus=findFocus();over=false;view=win(LV[0]);render();draw('');tick();
+    markSeen(target);focus=findFocus();over=false;view=win(LV[0]);render();draw('');tick();
     api.help('What is this? Type your guess. Every wrong guess — or when the clock runs out — zooms out.');
   }
   function tick(){
