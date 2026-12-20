@@ -59,7 +59,7 @@ button:disabled{opacity:.35;cursor:default;transform:none}
   </div>
   <div class="grid" id="tiles"></div>
   <p class="foot" id="foot"></p>
-  <p class="foot">CROPPED pictures: <a href="https://github.com/jdecked/twemoji" style="color:inherit">Twemoji</a>, CC-BY 4.0.</p>
+  <p class="foot">CROPPED photos come from Wikimedia Commons under free licences; each photo links to its source and author.</p>
 </main>
 
 <style>
@@ -192,6 +192,7 @@ svg.off[data-f=a] .gb,svg.off[data-f=b] .ga,svg.off[data-f=x] .ga,svg.off[data-f
 .cp .mc{display:grid;gap:8px}
 .cp .msg{text-align:center;min-height:22px;font-weight:600}
 .cp .ans{display:grid;gap:8px;justify-items:center;text-align:center}
+.cp .credit{font-size:12px}.cp .credit a{color:#555}
 .cp .ans h3{font-size:22px}.cp .ans p{margin:0}
 .cp .row button{padding:0 14px;font-size:14px}
 .dots5{display:flex;gap:6px;justify-content:center}.dots5 i{width:28px;height:6px;border-radius:3px;background:#e6e6e6}.dots5 i.on{background:var(--gc)}
@@ -581,49 +582,59 @@ const CROPS=[
  {e:'🧁',a:'Cupcake',k:['cupcake','muffin','fairy cake']},{e:'🐘',a:'Elephant',k:['elephant']},{e:'🦀',a:'Crab',k:['crab']},
  {e:'🍋',a:'Lemon',k:['lemon']},{e:'🐳',a:'Whale',k:['whale']}
 ];
+/* real photos from Wikimedia Commons (free licences); emoji set is the fallback where outside images can't load */
+const PHOTOS=[{"a": "Strawberry", "k": ["strawberr"], "u": "photos/p00.jpg", "f": "Garden_strawberry_(Fragaria_×_ananassa)_single2.jpg", "x": 0.45, "y": 0.5}, {"a": "Pineapple", "k": ["pineapple", "ananas"], "u": "photos/p01.jpg", "f": "കൈതച്ചക്ക.jpg", "x": 0.5, "y": 0.45}, {"a": "Orange", "k": ["orange", "clementine", "mandarin"], "u": "photos/p02.jpg", "f": "Oranges_-_whole-halved-segment.jpg", "x": 0.75, "y": 0.4}, {"a": "Broccoli", "k": ["broccoli"], "u": "photos/p03.jpg", "f": "Broccoli_and_cross_section_edit.jpg", "x": 0.25, "y": 0.3}, {"a": "Cauliflower", "k": ["cauliflower"], "u": "photos/p04.jpg", "f": "Chou-fleur_02.jpg", "x": 0.5, "y": 0.35}, {"a": "Avocado", "k": ["avocado"], "u": "photos/p05.jpg", "f": "Persea_americana_fruit_2.JPG", "x": 0.55, "y": 0.35}, {"a": "Raspberry", "k": ["raspberr"], "u": "photos/p06.jpg", "f": "Raspberries_(Rubus_idaeus).jpg", "x": 0.5, "y": 0.5}, {"a": "Blackberry", "k": ["blackberr", "bramble"], "u": "photos/p07.jpg", "f": "Ripe,_ripening,_and_green_blackberries.jpg", "x": 0.25, "y": 0.5}, {"a": "Lychee", "k": ["lychee", "litchi"], "u": "photos/p08.jpg", "f": "Litchi_chinensis_fruits.JPG", "x": 0.35, "y": 0.55}, {"a": "Dragon fruit", "k": ["dragon", "pitaya", "pitahaya"], "u": "photos/p09.jpg", "f": "Pitaya_cross_section_ed2.jpg", "x": 0.75, "y": 0.55}, {"a": "Watermelon", "k": ["watermelon", "melon"], "u": "photos/p10.jpg", "f": "Taiwan_2009_Tainan_City_Organic_Farm_Watermelon_FRD_7962.jpg", "x": 0.45, "y": 0.48}, {"a": "Pumpkin", "k": ["pumpkin", "squash", "gourd"], "u": "photos/p11.jpg", "f": "FrenchMarketPumpkinsB.jpg", "x": 0.5, "y": 0.55}, {"a": "Honeycomb", "k": ["honeycomb", "honey", "beehive", "comb"], "u": "photos/p12.jpg", "f": "Honey_comb.jpg", "x": 0.5, "y": 0.4}, {"a": "Tennis ball", "k": ["tennis"], "u": "photos/p13.jpg", "f": "Closeup_of_a_tennis_ball_(2).jpg", "x": 0.48, "y": 0.55}, {"a": "Golf ball", "k": ["golf"], "u": "photos/p14.jpg", "f": "Golfball.jpg", "x": 0.7, "y": 0.45}, {"a": "Zip", "k": ["zip", "zipper"], "u": "photos/p15.jpg", "f": "Coil_plastic_and_metal_zippers.jpg", "x": 0.55, "y": 0.45}, {"a": "Rubik's Cube", "k": ["rubik", "cube"], "u": "photos/p16.jpg", "f": "Rubiks_cube_solved.jpg", "x": 0.5, "y": 0.5}, {"a": "Pencil", "k": ["pencil"], "u": "photos/p17.jpg", "f": "Pencils_hb.jpg", "x": 0.6, "y": 0.6}, {"a": "Zebra", "k": ["zebra"], "u": "photos/p18.jpg", "f": "Plains_Zebra_Equus_quagga_cropped.jpg", "x": 0.4, "y": 0.45}, {"a": "Giraffe", "k": ["giraffe"], "u": "photos/p19.jpg", "f": "Giraffe_Mikumi_National_Park.jpg", "x": 0.48, "y": 0.35}, {"a": "Tiger", "k": ["tiger"], "u": "photos/p20.jpg", "f": "Bengal_tiger_(Panthera_tigris_tigris)_female_3_crop.jpg", "x": 0.45, "y": 0.5}, {"a": "Leopard", "k": ["leopard", "cheetah", "jaguar"], "u": "photos/p21.jpg", "f": "African_leopard_male_(cropped).jpg", "x": 0.4, "y": 0.4}, {"a": "Pine cone", "k": ["cone", "pinecone"], "u": "photos/p22.jpg", "f": "Pinus_coulteri_MHNT_Cone.jpg", "x": 0.5, "y": 0.5}, {"a": "Mushroom", "k": ["mushroom", "toadstool", "fungus", "fly agaric", "amanita"], "u": "photos/p23.jpg", "f": "Amanita_muscaria_Aberystwyth_2023.jpg", "x": 0.3, "y": 0.4}, {"a": "Peacock", "k": ["peacock", "peafowl", "peahen"], "u": "photos/p24.jpg", "f": "Peacock_on_tree_(52077240794).jpg", "x": 0.55, "y": 0.4}, {"a": "Croissant", "k": ["croissant"], "u": "photos/p25.jpg", "f": "Croissant-Petr_Kratochvil.jpg", "x": 0.5, "y": 0.5}, {"a": "Waffle", "k": ["waffle"], "u": "photos/p26.jpg", "f": "Waffles_with_Strawberries.jpg", "x": 0.4, "y": 0.4}, {"a": "Doughnut", "k": ["donut", "doughnut"], "u": "photos/p27.jpg", "f": "Glazed-Donut.jpg", "x": 0.5, "y": 0.5}, {"a": "Cheese", "k": ["cheese", "emmental", "swiss"], "u": "photos/p28.jpg", "f": "Emmentaler_Premier_Cru.jpg", "x": 0.5, "y": 0.6}, {"a": "Corn kernels", "k": ["corn", "kernel", "maize", "popcorn", "seed"], "u": "photos/p29.jpg", "f": "Popcorn_-_Studio_-_2011.jpg", "x": 0.5, "y": 0.5}, {"a": "Dice", "k": ["dice", "die"], "u": "photos/p30.jpg", "f": "6sided_dice_(cropped).jpg", "x": 0.45, "y": 0.5}, {"a": "Snail", "k": ["snail"], "u": "photos/p31.jpg", "f": "Snail.jpg", "x": 0.62, "y": 0.4}, {"a": "Bee", "k": ["bee"], "u": "photos/p32.jpg", "f": "Apis_mellifera_Western_honey_bee.jpg", "x": 0.35, "y": 0.45}, {"a": "Bicycle", "k": ["bike", "bicycle", "cycle"], "u": "photos/p33.jpg", "f": "Left_side_of_Flying_Pigeon.jpg", "x": 0.35, "y": 0.65}, {"a": "Violin", "k": ["violin", "fiddle"], "u": "photos/p34.png", "f": "Violin_VL100.png", "x": 0.25, "y": 0.55}, {"a": "Typewriter", "k": ["typewriter"], "u": "photos/p35.jpg", "f": "MEK_II-371.jpg", "x": 0.5, "y": 0.6}, {"a": "Brick", "k": ["brick"], "u": "photos/p36.jpg", "f": "Brick.jpg", "x": 0.45, "y": 0.55}, {"a": "Bubble wrap", "k": ["bubble", "wrap"], "u": "photos/p37.jpg", "f": "Bubble_Wrap.jpg", "x": 0.5, "y": 0.5}, {"a": "Paper clip", "k": ["paper clip", "paperclip", "clip"], "u": "photos/p38.jpg", "f": "Wanzijia.jpg", "x": 0.5, "y": 0.6}, {"a": "Sea urchin", "k": ["urchin"], "u": "photos/p39.jpg", "f": "Tripneustes_ventricosus_(West_Indian_Sea_Egg-top)_and_Echinometra_viridis_(Reef_Urchin_-_bottom).jpg", "x": 0.75, "y": 0.45}];
 function CROPPED(api){
   const r=api.rand,count=5;
-  const order=api.mode==='daily'?shuffle(rng(4242),[...CROPS.keys()]):shuffle(r,[...CROPS.keys()]);
-  const picks=[...Array(count)].map((_,k)=>CROPS[order[(api.mode==='daily'?(DAYNO-1)*count+k:k)%CROPS.length]]);
-  const LV=[.07,.13,.24,.42,.75],PTS=[100,80,60,40,20],SZ=1600;
+  const LV=[.1,.17,.28,.45,.72],PTS=[100,80,60,40,20];
   const{ctx}=canvasIn(api.stage);
   const panel=document.createElement('div');panel.className='cp';api.stage.append(panel);
-  const src=document.createElement('canvas');src.width=src.height=SZ;const sx=src.getContext('2d',{willReadFrequently:true});
-  let i=0,total=0,lv,view,target,focus,mc,over,res=[];
-  const TW='https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/';
-  const code=e=>[...e].map(c=>c.codePointAt(0).toString(16)).filter(h=>h!=='fe0f').join('-');
-  const loadImg=e=>new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';let done=false;const fin=v=>{if(!done){done=true;res(v)}};im.onload=()=>fin(im);im.onerror=()=>fin(null);setTimeout(()=>fin(null),4000);im.src=TW+code(e)+'.svg'});
-  async function paint(e){
-    sx.fillStyle='#fff';sx.fillRect(0,0,SZ,SZ);
-    let im=await loadImg(e);
-    if(im){try{sx.drawImage(im,SZ*.06,SZ*.06,SZ*.88,SZ*.88);sx.getImageData(0,0,1,1)}catch(err){im=null;sx.fillStyle='#fff';sx.fillRect(0,0,SZ,SZ)}}
-    if(!im){sx.font=`${SZ*.8}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;sx.textAlign='center';sx.textBaseline='middle';sx.fillText(e,SZ/2,SZ*.54)}
-    /* pick a detailed spot inside the picture: colour changes nearby, no plain background */
-    const d=sx.getImageData(0,0,SZ,SZ).data,px=(x,y)=>{const o=(y*SZ+x)*4;return[d[o],d[o+1],d[o+2]]},white=c=>c[0]>244&&c[1]>244&&c[2]>244,cands=[];
-    const R=Math.round(SZ*.03);
-    for(let n=0;n<700;n++){
-      const x=Math.floor(lerp(SZ*.18,SZ*.82,r())),y=Math.floor(lerp(SZ*.18,SZ*.82,r()));
-      const ring=[];for(let a=0;a<12;a++)ring.push(px(clamp(x+Math.round(Math.cos(a*.524)*R),0,SZ-1),clamp(y+Math.round(Math.sin(a*.524)*R),0,SZ-1)));
-      const wn=ring.filter(white).length;if(white(px(x,y))||wn>3)continue;
-      const lum=ring.map(c=>c[0]*.3+c[1]*.59+c[2]*.11),m=lum.reduce((s,q)=>s+q,0)/12,v=lum.reduce((s,q)=>s+(q-m)**2,0)/12;
-      cands.push({x,y,v:v*(1-wn*.2)});
-    }
-    cands.sort((a,b)=>b.v-a.v);
-    return cands.length?cands[Math.floor(r()*Math.min(10,cands.length))]:{x:SZ/2,y:SZ/2};
+  const ana=document.createElement('canvas');ana.width=ana.height=300;const ax=ana.getContext('2d',{willReadFrequently:true});
+  let SET,picks,i=0,total=0,lv,view,target,focus,mc,over,res=[],img,W,H;
+  const loadImg=(u,cors)=>new Promise(res=>{const im=new Image();if(cors)im.crossOrigin='anonymous';let done=false;const fin=v=>{if(!done){done=true;res(v)}};im.onload=()=>fin(im);im.onerror=()=>fin(null);setTimeout(()=>fin(null),8000);im.src=u});
+  function choose(set){
+    const order=api.mode==='daily'?shuffle(rng(4243),[...set.keys()]):shuffle(r,[...set.keys()]);
+    return[...Array(count)].map((_,k)=>set[order[(api.mode==='daily'?(DAYNO-1)*count+k:k)%set.length]]);
   }
-  const win=f=>{const w=SZ*f;return[clamp(focus.x-w/2,0,SZ-w),clamp(focus.y-w/2,0,SZ-w),w]};
-  function render(){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';const[x,y,w]=view;ctx.drawImage(src,x,y,w,w,0,0,400,400)}
+  function emojiImg(e){const c=document.createElement('canvas');c.width=c.height=600;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,600);x.font='480px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,300,320);return c}
+  /* pick a spot with real detail near the middle of the photo */
+  function findFocus(){
+    const m=Math.min(W,H);
+    try{
+      const s=300/Math.max(W,H);ax.fillStyle='#fff';ax.fillRect(0,0,300,300);ax.drawImage(img,0,0,W*s,H*s);
+      const d=ax.getImageData(0,0,300,300).data,lum=(x,y)=>{const o=(y*300+x)*4;return d[o]*.3+d[o+1]*.59+d[o+2]*.11},c=[];
+      const cx=(target.x??.5)*W*s,cy=(target.y??.5)*H*s,spread=m*s*.13;
+      for(let n=0;n<600;n++){
+        const x=Math.floor(clamp(cx+(r()*2-1)*spread,2,W*s-3)),y=Math.floor(clamp(cy+(r()*2-1)*spread,2,H*s-3)),R=Math.max(3,Math.round(m*s*.035));
+        const ring=[];for(let a=0;a<12;a++)ring.push(lum(clamp(x+Math.round(Math.cos(a*.524)*R),0,299),clamp(y+Math.round(Math.sin(a*.524)*R),0,299)));
+        const mean=ring.reduce((q,v)=>q+v,0)/12,v=ring.reduce((q,v)=>q+(v-mean)**2,0)/12;
+        if(mean>242||mean<12)continue;c.push({x:x/s,y:y/s,v});
+      }
+      c.sort((a,b)=>b.v-a.v);
+      if(c.length)return c[Math.floor(r()*Math.min(25,c.length))];
+    }catch(e){}
+    return{x:W*(target.x??.5),y:H*(target.y??.5)};
+  }
+  const win=f=>{if(f>=1){const s=Math.max(W,H);return[(W-s)/2,(H-s)/2,s]}const w=Math.min(W,H)*f;return[clamp(focus.x-w/2,0,W-w),clamp(focus.y-w/2,0,H-w),w]};
+  function render(){ctx.fillStyle='#fff';ctx.fillRect(0,0,400,400);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    const[x,y,w]=view,k=400/w,dx=Math.max(0,-x)*k,dy=Math.max(0,-y)*k,sx=Math.max(0,x),sy=Math.max(0,y),sw=Math.min(W,x+w)-sx,sh=Math.min(H,y+w)-sy;
+    if(sw>0&&sh>0)ctx.drawImage(img,sx,sy,sw,sh,dx,dy,sw*k,sh*k)}
   function zoomTo(f,ms=450){
-    const from=view.slice(),to=f>=1?[0,0,SZ]:win(f),t0=performance.now(),me=target;
-    api.loop(now=>{if(target!==me)return false;const p=Math.min(1,(now-t0)/ms),e=1-(1-p)**3;
-      view=from.map((v,k)=>v+(to[k]-v)*e);render();return p<1});
+    const from=view.slice(),to=win(f),t0=performance.now(),me=target;
+    api.loop(now=>{if(target!==me)return false;const p=Math.min(1,(now-t0)/ms),e=1-(1-p)**3;view=from.map((v,k)=>v+(to[k]-v)*e);render();return p<1});
   }
-  const levelMs=()=>Math.round(lerp(12000,7000,i/(count-1)));
-  function round(){
+  const levelMs=()=>Math.round(lerp(14000,8000,i/(count-1)));
+  async function load(pic){
+    if(pic.u){img=await loadImg(pic.u,true)||await loadImg(pic.u,false)}else img=emojiImg(pic.e);
+    if(!img)return false;W=img.naturalWidth||img.width;H=img.naturalHeight||img.height;return true;
+  }
+  async function round(){
     target=picks[i];lv=0;mc=null;over=true;const me=target;
-    ctx.fillStyle='#f4f4f4';ctx.fillRect(0,0,400,400);panel.innerHTML='<div class="msg">Loading picture…</div>';
-    paint(target.e).catch(()=>({x:SZ/2,y:SZ/2})).then(f=>{if(target!==me)return;focus=f;over=false;view=win(LV[0]);render();draw('');tick()});
     api.hud(`Picture ${i+1} / ${count}`,`${fmt(total)} pts`);
+    ctx.fillStyle='#f4f4f4';ctx.fillRect(0,0,400,400);panel.innerHTML='<div class="msg">Loading picture…</div>';
+    const ok=await load(target);if(target!==me)return;
+    if(!ok){picks[i]=SET.find(p=>!picks.includes(p))||SET[0];return round()}
+    focus=findFocus();over=false;view=win(LV[0]);render();draw('');tick();
     api.help('What is this? Type your guess. Every wrong guess — or when the clock runs out — zooms out.');
   }
   function tick(){
@@ -632,7 +643,7 @@ function CROPPED(api){
     api.timer(levelMs(),()=>{if(me===target&&!over)zoomOut('Zooming out…')});
   }
   function zoomOut(msg){if(lv<LV.length-1){lv++;zoomTo(LV[lv]);draw(msg);tick()}else toMC(msg||'Pick one of these.')}
-  function toMC(msg){const others=shuffle(r,CROPS.filter(c=>c!==target)).slice(0,3).map(c=>c.a);mc=shuffle(r,[target.a,...others]);draw(msg);tick()}
+  function toMC(msg){const others=shuffle(r,SET.filter(c=>c!==target)).slice(0,3).map(c=>c.a);mc=shuffle(r,[target.a,...others]);draw(msg);tick()}
   function draw(msg){
     const old=panel.querySelector('#guess')?.value||'';
     panel.innerHTML=`<div class="dots5">${LV.map((_,k)=>`<i class="${k<=lv?'on':''}"></i>`).join('')}</div><div class="msg" id="cmsg"></div>
@@ -645,7 +656,8 @@ function CROPPED(api){
   function finishPic(ok,p,why){
     over=true;api.timerStop();total+=p;res.push(ok?(mc?'4 choices':`zoom ${lv+1}`):'✗');api.mark(p/100);
     zoomTo(1,700);
-    panel.innerHTML=`<div class="ans"><h3>${ok?'Got it!':esc(why||'It was')}</h3><p><b>${esc(target.a)}</b> ${target.e}</p><p><b>+${p}</b></p><button class="go" id="nx">${i+1<count?'Next picture':'See score'}</button></div>`;
+    const credit=target.f?`<p class="credit"><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(target.f)}" target="_blank" rel="noopener">Photo: Wikimedia Commons</a></p>`:'';
+    panel.innerHTML=`<div class="ans"><h3>${ok?'Got it!':esc(why||'It was')}</h3><p><b>${esc(target.a)}</b></p><p><b>+${p}</b></p><button class="go" id="nx">${i+1<count?'Next picture':'See score'}</button>${credit}</div>`;
     if(ok)api.pop(`+${p}`,null,'#1a9e6f');else api.shake();
     api.hud(`Picture ${i+1} / ${count}`,`${fmt(total)} pts`);api.help('');
     panel.querySelector('#nx').onclick=()=>{i++;i<count?round():api.done(total,res.join(' · '))};
@@ -662,7 +674,11 @@ function CROPPED(api){
     if(e.target.id==='mcB'&&!mc)toMC('');
     const m=e.target.closest('[data-m]');if(m&&mc){const ok=mc[+m.dataset.m]===target.a;finishPic(ok,ok?15:0,ok?'':'Not that one')}
   });
-  round();
+  (async()=>{
+    ctx.fillStyle='#f4f4f4';ctx.fillRect(0,0,400,400);panel.innerHTML='<div class="msg">Loading pictures…</div>';
+    const test=await loadImg(PHOTOS[0].u,false);
+    SET=test?PHOTOS:CROPS;picks=choose(SET);round();
+  })();
 }
 
 /* ================= LINK ================= */
