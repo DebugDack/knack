@@ -364,12 +364,13 @@ function FREEZE(api){
   function setup(){
     const t=i/(N-1);
     const s={t,armed:false,trail:[]};
-    s.v=H?lerp(260,560,t):lerp(170,330,t);                 /* px per second, constant */
-    s.tgt=Math.round(lerp(X0+70,X1-50,r()));
-    s.zone=H?lerp(22,10,t):lerp(40,22,t);                   /* drawn width of the target band */
-    s.tunnel=H&&i>=2?Math.round(lerp(50,110,(i-2)/(N-3))):0; /* hard: puck hidden just before the line */
+    /* easy = the old hard; hard = much faster, thinner target, tunnel on every stop */
+    s.v=H?lerp(480,900,t):lerp(260,560,t);
+    s.tgt=Math.round(lerp(X0+80,X1-60,r()));
+    s.zone=H?lerp(10,5,t):lerp(22,10,t);
+    s.tunnel=H?Math.round(lerp(70,140,t)):(i>=2?Math.round(lerp(50,110,(i-2)/(N-3))):0);
     s.y=ri(r,0,1)?170:230;
-    s.limit=Math.round(H?lerp(6000,4500,t):lerp(9000,7000,t));
+    s.limit=Math.round(H?lerp(4500,3000,t):lerp(6000,4500,t));
     return s;
   }
   const posAt=(s,sec)=>{const d=(s.v*sec)%(2*LEN);return d<=LEN?X0+d:X1-(d-LEN)};
@@ -427,7 +428,7 @@ function FREEZE(api){
     if(late){s.late=true;s.stopX=s.x;s.res="Too slow · +0";api.shake()}
     else{
       s.stopX=s.x;const err=Math.abs(s.x-s.tgt);errs.push(err);
-      pts=err<=1.5?100:Math.round(100*Math.exp(-err/(H?9:13)));if(err<=1.5)perfect++;
+      pts=err<=1.5?100:Math.round(100*Math.exp(-err/(H?7:9)));if(err<=1.5)perfect++;
       s.res=err<=1.5?`PERFECT! +${pts}`:`${err.toFixed(0)} px off · +${pts}`;
       api.pop(`+${pts}`,e&&e.clientX?e:null,pts>=60?'#1a9e6f':pts>=25?'#c98a00':'#e5322a');
     }
@@ -566,7 +567,7 @@ const GAMES=[
   how:['The picture flashes between two versions a few times.','Tap the one shape that changed — during the flashes or from memory after.','Easy: bigger changes, fewer shapes, more time. Hard: tiny changes, more shapes. Wrong taps cost 25.'],
   svg:'<rect x="14" y="22" width="34" height="34" rx="4"/><rect x="72" y="22" width="34" height="34" rx="4" transform="rotate(14 89 39)"/>'},
  {id:'freeze',name:'FREEZE',col:'#38bdf8',ink:'#141414',run:FREEZE,blurb:'A puck slides back and forth. Stop it dead on the line.',
-  how:['A puck slides along a straight track at a steady speed.','Tap or press Space to stop it on the red line. Scored by how many pixels you miss by.','It gets faster each stop. Hard: much faster, and the puck hides in a tunnel near the line.'],
+  how:['A puck slides along a straight track at a steady speed.','Tap or press Space to stop it on the red line. Scored by how many pixels you miss by.','It gets faster each stop. Easy hides the puck in a tunnel from stop 3. Hard is twice as fast, with a hair-thin target and a long tunnel on every stop.'],
   svg:'<rect x="6" y="36" width="108" height="18" rx="9" fill="none" stroke="currentColor" stroke-width="5"/><line x1="78" y1="22" x2="78" y2="68" stroke="currentColor" stroke-width="5"/><circle cx="46" cy="45" r="12"/>'}
 ];
 const gById=id=>GAMES.find(g=>g.id===id);
