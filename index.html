@@ -563,25 +563,6 @@ function FREEZE(api){
 }
 
 /* ================= CROPPED ================= */
-const CROPS=[
- {e:'🍓',a:'Strawberry',k:['strawberr']},{e:'🍍',a:'Pineapple',k:['pineapple','ananas']},{e:'🏀',a:'Basketball',k:['basketball']},
- {e:'🐢',a:'Turtle',k:['turtle','tortoise']},{e:'🌻',a:'Sunflower',k:['sunflower']},{e:'🍕',a:'Pizza',k:['pizza']},
- {e:'🎸',a:'Guitar',k:['guitar']},{e:'🦒',a:'Giraffe',k:['giraffe']},{e:'🍉',a:'Watermelon',k:['watermelon','melon']},
- {e:'🐝',a:'Bee',k:['bee','honeybee','bumblebee']},{e:'🌵',a:'Cactus',k:['cactus','cacti']},{e:'🥝',a:'Kiwi',k:['kiwi']},
- {e:'🍩',a:'Doughnut',k:['donut','doughnut']},{e:'🦓',a:'Zebra',k:['zebra']},{e:'🐯',a:'Tiger',k:['tiger']},
- {e:'🚗',a:'Car',k:['car','auto']},{e:'⚽',a:'Football',k:['football','soccer']},{e:'🎃',a:'Pumpkin',k:['pumpkin','jack o','jackolantern','jack-o']},
- {e:'🍔',a:'Burger',k:['burger']},{e:'🌽',a:'Corn',k:['corn','maize']},{e:'🐙',a:'Octopus',k:['octopus']},
- {e:'🦔',a:'Hedgehog',k:['hedgehog']},{e:'🍌',a:'Banana',k:['banana']},{e:'🍎',a:'Apple',k:['apple']},
- {e:'🥑',a:'Avocado',k:['avocado']},{e:'🐸',a:'Frog',k:['frog','toad']},{e:'🦜',a:'Parrot',k:['parrot','macaw']},
- {e:'🐧',a:'Penguin',k:['penguin']},{e:'🍪',a:'Cookie',k:['cookie','biscuit']},{e:'🧀',a:'Cheese',k:['cheese']},
- {e:'🎂',a:'Birthday cake',k:['cake']},{e:'🚀',a:'Rocket',k:['rocket','spaceship']},{e:'🌍',a:'Earth',k:['earth','globe','world','planet']},
- {e:'🔥',a:'Fire',k:['fire','flame']},{e:'🍄',a:'Mushroom',k:['mushroom','toadstool','fungus']},{e:'🐞',a:'Ladybird',k:['ladybug','ladybird','beetle']},
- {e:'🦋',a:'Butterfly',k:['butterfl']},{e:'🥥',a:'Coconut',k:['coconut']},{e:'🍒',a:'Cherries',k:['cherr']},
- {e:'🦊',a:'Fox',k:['fox']},{e:'🐼',a:'Panda',k:['panda']},{e:'🌈',a:'Rainbow',k:['rainbow']},
- {e:'⏰',a:'Alarm clock',k:['clock','alarm']},{e:'💡',a:'Light bulb',k:['bulb','lightbulb','lamp']},{e:'🎈',a:'Balloon',k:['balloon']},
- {e:'🧁',a:'Cupcake',k:['cupcake','muffin','fairy cake']},{e:'🐘',a:'Elephant',k:['elephant']},{e:'🦀',a:'Crab',k:['crab']},
- {e:'🍋',a:'Lemon',k:['lemon']},{e:'🐳',a:'Whale',k:['whale']}
-];
 /* real photos from Wikimedia Commons (free licences); emoji set is the fallback where outside images can't load */
 const PHOTOS=[{"a": "Strawberry", "k": ["strawberr"], "u": "photos/p00.jpg", "f": "Garden_strawberry_(Fragaria_×_ananassa)_single2.jpg", "x": 0.45, "y": 0.5}, {"a": "Pineapple", "k": ["pineapple", "ananas"], "u": "photos/p01.jpg", "f": "കൈതച്ചക്ക.jpg", "x": 0.5, "y": 0.45}, {"a": "Orange", "k": ["orange", "clementine", "mandarin"], "u": "photos/p02.jpg", "f": "Oranges_-_whole-halved-segment.jpg", "x": 0.75, "y": 0.4}, {"a": "Broccoli", "k": ["broccoli"], "u": "photos/p03.jpg", "f": "Broccoli_and_cross_section_edit.jpg", "x": 0.25, "y": 0.3}, {"a": "Cauliflower", "k": ["cauliflower"], "u": "photos/p04.jpg", "f": "Chou-fleur_02.jpg", "x": 0.5, "y": 0.35}, {"a": "Avocado", "k": ["avocado"], "u": "photos/p05.jpg", "f": "Persea_americana_fruit_2.JPG", "x": 0.55, "y": 0.35}, {"a": "Raspberry", "k": ["raspberr"], "u": "photos/p06.jpg", "f": "Raspberries_(Rubus_idaeus).jpg", "x": 0.5, "y": 0.5}, {"a": "Blackberry", "k": ["blackberr", "bramble"], "u": "photos/p07.jpg", "f": "Ripe,_ripening,_and_green_blackberries.jpg", "x": 0.25, "y": 0.5}, {"a": "Lychee", "k": ["lychee", "litchi"], "u": "photos/p08.jpg", "f": "Litchi_chinensis_fruits.JPG", "x": 0.35, "y": 0.55}, {"a": "Dragon fruit", "k": ["dragon", "pitaya", "pitahaya"], "u": "photos/p09.jpg", "f": "Pitaya_cross_section_ed2.jpg", "x": 0.75, "y": 0.55}, {"a": "Watermelon", "k": ["watermelon", "melon"], "u": "photos/p10.jpg", "f": "Taiwan_2009_Tainan_City_Organic_Farm_Watermelon_FRD_7962.jpg", "x": 0.45, "y": 0.48}, {"a": "Pumpkin", "k": ["pumpkin", "squash", "gourd"], "u": "photos/p11.jpg", "f": "FrenchMarketPumpkinsB.jpg", "x": 0.5, "y": 0.55}, {"a": "Honeycomb", "k": ["honeycomb", "honey", "beehive", "comb"], "u": "photos/p12.jpg", "f": "Honey_comb.jpg", "x": 0.5, "y": 0.4}, {"a": "Tennis ball", "k": ["tennis"], "u": "photos/p13.jpg", "f": "Closeup_of_a_tennis_ball_(2).jpg", "x": 0.48, "y": 0.55}, {"a": "Golf ball", "k": ["golf"], "u": "photos/p14.jpg", "f": "Golfball.jpg", "x": 0.7, "y": 0.45}, {"a": "Zip", "k": ["zip", "zipper"], "u": "photos/p15.jpg", "f": "Coil_plastic_and_metal_zippers.jpg", "x": 0.55, "y": 0.45}, {"a": "Rubik's Cube", "k": ["rubik", "cube"], "u": "photos/p16.jpg", "f": "Rubiks_cube_solved.jpg", "x": 0.5, "y": 0.5}, {"a": "Pencil", "k": ["pencil"], "u": "photos/p17.jpg", "f": "Pencils_hb.jpg", "x": 0.6, "y": 0.6}, {"a": "Zebra", "k": ["zebra"], "u": "photos/p18.jpg", "f": "Plains_Zebra_Equus_quagga_cropped.jpg", "x": 0.4, "y": 0.45}, {"a": "Giraffe", "k": ["giraffe"], "u": "photos/p19.jpg", "f": "Giraffe_Mikumi_National_Park.jpg", "x": 0.48, "y": 0.35}, {"a": "Tiger", "k": ["tiger"], "u": "photos/p20.jpg", "f": "Bengal_tiger_(Panthera_tigris_tigris)_female_3_crop.jpg", "x": 0.45, "y": 0.5}, {"a": "Leopard", "k": ["leopard", "cheetah", "jaguar"], "u": "photos/p21.jpg", "f": "African_leopard_male_(cropped).jpg", "x": 0.4, "y": 0.4}, {"a": "Pine cone", "k": ["cone", "pinecone"], "u": "photos/p22.jpg", "f": "Pinus_coulteri_MHNT_Cone.jpg", "x": 0.5, "y": 0.5}, {"a": "Mushroom", "k": ["mushroom", "toadstool", "fungus", "fly agaric", "amanita"], "u": "photos/p23.jpg", "f": "Amanita_muscaria_Aberystwyth_2023.jpg", "x": 0.3, "y": 0.4}, {"a": "Peacock", "k": ["peacock", "peafowl", "peahen"], "u": "photos/p24.jpg", "f": "Peacock_on_tree_(52077240794).jpg", "x": 0.55, "y": 0.4}, {"a": "Croissant", "k": ["croissant"], "u": "photos/p25.jpg", "f": "Croissant-Petr_Kratochvil.jpg", "x": 0.5, "y": 0.5}, {"a": "Waffle", "k": ["waffle"], "u": "photos/p26.jpg", "f": "Waffles_with_Strawberries.jpg", "x": 0.4, "y": 0.4}, {"a": "Doughnut", "k": ["donut", "doughnut"], "u": "photos/p27.jpg", "f": "Glazed-Donut.jpg", "x": 0.5, "y": 0.5}, {"a": "Cheese", "k": ["cheese", "emmental", "swiss"], "u": "photos/p28.jpg", "f": "Emmentaler_Premier_Cru.jpg", "x": 0.5, "y": 0.6}, {"a": "Corn kernels", "k": ["corn", "kernel", "maize", "popcorn", "seed"], "u": "photos/p29.jpg", "f": "Popcorn_-_Studio_-_2011.jpg", "x": 0.5, "y": 0.5}, {"a": "Dice", "k": ["dice", "die"], "u": "photos/p30.jpg", "f": "6sided_dice_(cropped).jpg", "x": 0.45, "y": 0.5}, {"a": "Snail", "k": ["snail"], "u": "photos/p31.jpg", "f": "Snail.jpg", "x": 0.62, "y": 0.4}, {"a": "Bee", "k": ["bee"], "u": "photos/p32.jpg", "f": "Apis_mellifera_Western_honey_bee.jpg", "x": 0.35, "y": 0.45}, {"a": "Bicycle", "k": ["bike", "bicycle", "cycle"], "u": "photos/p33.jpg", "f": "Left_side_of_Flying_Pigeon.jpg", "x": 0.35, "y": 0.65}, {"a": "Violin", "k": ["violin", "fiddle"], "u": "photos/p34.png", "f": "Violin_VL100.png", "x": 0.25, "y": 0.55}, {"a": "Typewriter", "k": ["typewriter"], "u": "photos/p35.jpg", "f": "MEK_II-371.jpg", "x": 0.5, "y": 0.6}, {"a": "Brick", "k": ["brick"], "u": "photos/p36.jpg", "f": "Brick.jpg", "x": 0.45, "y": 0.55}, {"a": "Bubble wrap", "k": ["bubble", "wrap"], "u": "photos/p37.jpg", "f": "Bubble_Wrap.jpg", "x": 0.5, "y": 0.5}, {"a": "Paper clip", "k": ["paper clip", "paperclip", "clip"], "u": "photos/p38.jpg", "f": "Wanzijia.jpg", "x": 0.5, "y": 0.6}, {"a": "Sea urchin", "k": ["urchin"], "u": "photos/p39.jpg", "f": "Tripneustes_ventricosus_(West_Indian_Sea_Egg-top)_and_Echinometra_viridis_(Reef_Urchin_-_bottom).jpg", "x": 0.75, "y": 0.45}];
 function CROPPED(api){
@@ -596,7 +577,7 @@ function CROPPED(api){
     const order=api.mode==='daily'?shuffle(rng(4243),[...set.keys()]):shuffle(r,[...set.keys()]);
     return[...Array(count)].map((_,k)=>set[order[(api.mode==='daily'?(DAYNO-1)*count+k:k)%set.length]]);
   }
-  function emojiImg(e){const c=document.createElement('canvas');c.width=c.height=600;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,600);x.font='480px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,300,320);return c}
+  function _unused(e){const c=document.createElement('canvas');c.width=c.height=600;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,600);x.font='480px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,300,320);return c}
   /* pick a spot with real detail near the middle of the photo */
   function findFocus(){
     const m=Math.min(W,H);
@@ -625,7 +606,7 @@ function CROPPED(api){
   }
   const levelMs=()=>Math.round(lerp(14000,8000,i/(count-1)));
   async function load(pic){
-    if(pic.u){img=await loadImg(pic.u,true)||await loadImg(pic.u,false)}else img=emojiImg(pic.e);
+    img=await loadImg(pic.u,true)||await loadImg(pic.u,false);
     if(!img)return false;W=img.naturalWidth||img.width;H=img.naturalHeight||img.height;return true;
   }
   async function round(){
@@ -633,7 +614,7 @@ function CROPPED(api){
     api.hud(`Picture ${i+1} / ${count}`,`${fmt(total)} pts`);
     ctx.fillStyle='#f4f4f4';ctx.fillRect(0,0,400,400);panel.innerHTML='<div class="msg">Loading picture…</div>';
     const ok=await load(target);if(target!==me)return;
-    if(!ok){picks[i]=SET.find(p=>!picks.includes(p))||SET[0];return round()}
+    if(!ok){if(!target.retried){target.retried=1;return round()}panel.innerHTML='<div class="msg">Couldn’t load the photo. Check your connection and press Play again.</div>';return}
     focus=findFocus();over=false;view=win(LV[0]);render();draw('');tick();
     api.help('What is this? Type your guess. Every wrong guess — or when the clock runs out — zooms out.');
   }
@@ -676,8 +657,7 @@ function CROPPED(api){
   });
   (async()=>{
     ctx.fillStyle='#f4f4f4';ctx.fillRect(0,0,400,400);panel.innerHTML='<div class="msg">Loading pictures…</div>';
-    const test=await loadImg(PHOTOS[0].u,false);
-    SET=test?PHOTOS:CROPS;picks=choose(SET);round();
+    SET=PHOTOS;picks=choose(SET);round();
   })();
 }
 
