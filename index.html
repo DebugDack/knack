@@ -53,12 +53,13 @@ button:disabled{opacity:.35;cursor:default;transform:none}
     <div>
       <h1 class="logo">KNACK</h1>
       <div class="dots" id="logoDots"></div>
-      <p>Five quick games for sharp eyes and steady hands. Same daily challenge for everyone — beat your friends, keep your streak.</p>
+      <p>Five quick games for sharp eyes and quick heads. Same daily challenge for everyone — beat your friends, keep your streak.</p>
     </div>
     <div class="today" id="today"></div>
   </div>
   <div class="grid" id="tiles"></div>
   <p class="foot" id="foot"></p>
+  <p class="foot">CROPPED pictures: <a href="https://github.com/jdecked/twemoji" style="color:inherit">Twemoji</a>, CC-BY 4.0.</p>
 </main>
 
 <style>
@@ -114,6 +115,7 @@ textarea.share{width:100%;font:15px/1.4 Inter,sans-serif;padding:10px;border-rad
     <div class="in">
       <a href="#">← Games</a>
       <h1 id="gName"></h1>
+      <button id="mute" aria-label="Sound" style="min-height:40px;padding:0 12px;font-size:14px"></button>
       <a href="#" id="gBoard">Leaderboard</a>
       <div class="chips" id="modes"></div>
       <div class="chips" id="variants"></div>
@@ -184,6 +186,15 @@ svg.off[data-f=a] .gb,svg.off[data-f=b] .ga,svg.off[data-f=x] .ga,svg.off[data-f
 .opts{display:flex;gap:8px;justify-content:center;padding:12px;flex-wrap:wrap;border-top:1px solid #eee}
 .opts button{min-width:54px;padding:0 14px;font-family:Unbounded,sans-serif}
 .opts button.solid:disabled{opacity:1}
+.cp{padding:14px 16px 16px;display:grid;gap:10px;border-top:1px solid #eee}
+.cp form{display:flex;gap:8px}
+.cp input{flex:1;font:16px Inter,sans-serif;min-height:50px;border-radius:14px;border:2px solid #141414;padding:0 14px;color:#141414;background:#fff}
+.cp .mc{display:grid;gap:8px}
+.cp .msg{text-align:center;min-height:22px;font-weight:600}
+.cp .ans{display:grid;gap:8px;justify-items:center;text-align:center}
+.cp .ans h3{font-size:22px}.cp .ans p{margin:0}
+.cp .row button{padding:0 14px;font-size:14px}
+.dots5{display:flex;gap:6px;justify-content:center}.dots5 i{width:28px;height:6px;border-radius:3px;background:#e6e6e6}.dots5 i.on{background:var(--gc)}
 .lk{padding:16px;display:grid;gap:12px}
 .clues{display:grid;gap:8px}
 .clue{font:800 19px/1 Unbounded,sans-serif;padding:15px;border-radius:14px;background:var(--gc);color:var(--gi);text-align:center;letter-spacing:.02em}
@@ -296,6 +307,11 @@ function drawShape(ctx,sh,x,y,s,col){
 }
 const icon=(sh,col)=>{const p={circle:'<circle cx="12" cy="12" r="9"/>',square:'<rect x="4" y="4" width="16" height="16" rx="2"/>',tri:'<polygon points="12,2 23,21 1,21"/>',diamond:'<polygon points="12,1 21,12 12,23 3,12"/>'}[sh];return`<svg viewBox="0 0 24 24" fill="${col}">${p}</svg>`};
 const ROS=[];
+let AC=null;
+const sfx=kind=>{if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const seq={good:[[660,.07],[990,.1]],bad:[[220,.14]],tick:[[880,.03]],end:[[523,.09],[659,.09],[784,.16]],tap:[[440,.04]]}[kind]||[];let t0=AC.currentTime;
+  seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=kind==='bad'?'sawtooth':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(kind==='tick'?.05:.14,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+d+.02);t0+=d*.9})}catch(e){}
+  if(kind==='bad'&&navigator.vibrate)try{navigator.vibrate(60)}catch(e){}};
 function canvasIn(el){
   const cv=document.createElement('canvas');cv.className='cv';el.append(cv);
   const ctx=cv.getContext('2d');
@@ -307,7 +323,7 @@ function canvasIn(el){
 
 /* ================= OFFSET ================= */
 function OFFSET(api){
-  const r=api.rand,V=api.variant,N=10,W=400;
+  const r=api.rand,V=api.variant,N=8,W=400;
   const SHP=['circle','square','tri','diamond','hex','bar'],PAL=['#ff5a4e','#ffc533','#2f6fe0','#222222','#1fb59a','#ff8ad8'];
   let i=0,total=0,hits=0;
   const mix=(h,to,a)=>{const p=x=>parseInt(h.slice(x,x+2),16),q=x=>parseInt(to.slice(x,x+2),16);return'#'+[1,3,5].map(x=>pad(Math.round(lerp(p(x),q(x),a)).toString(16))).join('')};
@@ -322,15 +338,15 @@ function OFFSET(api){
     }
     return o.gone?'':`<g transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(${o.r.toFixed(1)}) scale(${o.k})" fill="${o.c}">${e}</g>`};
   function scene(){
-    const n=6+i,cols=Math.ceil(Math.sqrt(n*1.4)),rows=Math.ceil(n*1.4/cols),cw=W/cols,ch=W/rows;
+    const n=5+i,cols=Math.ceil(Math.sqrt(n*1.4)),rows=Math.ceil(n*1.4/cols),cw=W/cols,ch=W/rows;
     const cells=shuffle(r,[...Array(cols*rows).keys()]).slice(0,n);
-    const A=cells.map(c=>({x:(c%cols+.5)*cw+(r()-.5)*cw*.3,y:(Math.floor(c/cols)+.5)*ch+(r()-.5)*ch*.3,s:lerp(26,40,r())*Math.min(1,cw/90),r:ri(r,0,3)*15,k:1,c:pick(r,PAL),sh:pick(r,SHP)}));
+    const A=cells.map(c=>({x:(c%cols+.5)*cw+(r()-.5)*cw*.3,y:(Math.floor(c/cols)+.5)*ch+(r()-.5)*ch*.3,s:lerp(32,46,r())*Math.min(1,cw/95),r:ri(r,0,3)*15,k:1,c:pick(r,PAL),sh:pick(r,SHP)}));
     const t=i/(N-1),types=t<.5?['rotate','move','size','color','vanish','shape']:['rotate','move','size','tint','rotate','move'];
     let type=pick(r,types),idx=ri(r,0,n-1);
     if(type==='rotate')while(A[idx].sh==='circle')idx=ri(r,0,n-1);
     const B=A.map(o=>({...o})),o=B[idx],sg=r()<.5?-1:1;let lab;
-    if(type==='rotate'){const d=Math.round(lerp(35,8,t));o.r+=sg*d;lab=`rotated ${d}°`}
-    else if(type==='move'){const d=lerp(22,6,t),a=r()*6.28;o.x+=Math.cos(a)*d;o.y+=Math.sin(a)*d;lab=`moved ${Math.round(d)} px`}
+    if(type==='rotate'){const d=Math.round(lerp(35,11,t));o.r+=sg*d;lab=`rotated ${d}°`}
+    else if(type==='move'){const d=lerp(22,8,t),a=r()*6.28;o.x+=Math.cos(a)*d;o.y+=Math.sin(a)*d;lab=`moved ${Math.round(d)} px`}
     else if(type==='size'){const d=lerp(.4,.12,t);o.k=+(1+sg*d).toFixed(2);lab=`${sg>0?'grew':'shrank'} ${Math.round(d*100)}%`}
     else if(type==='color'){o.c=pick(r,PAL.filter(c=>c!==o.c));lab='changed colour'}
     else if(type==='tint'){o.c=mix(o.c,o.c==='#222222'||sg>0?'#ffffff':'#000000',lerp(.4,.25,t));lab='changed shade'}
@@ -349,11 +365,11 @@ function OFFSET(api){
     api.stage.innerHTML=side
       ?`<svg class="off" viewBox="0 0 820 400" data-f="ab">${defs}${dotbg(0)}${dotbg(420)}<g class="ga">${g(sc.A)}</g><g class="gb" transform="translate(420 0)">${g(sc.B)}</g><line x1="410" y1="0" x2="410" y2="400" stroke="#e2e2e2" stroke-width="4"/><g class="fx"></g></svg>`
       :`<svg class="off" viewBox="0 0 400 400" data-f="x">${defs}${dotbg(0)}<g class="ga">${g(sc.A)}</g><g class="gb">${g(sc.B)}</g><g class="fx"></g></svg>`;
-    const LIM=Math.round(lerp(7000,3000,i/(N-1)));
+    const LIM=Math.round(lerp(9000,4500,i/(N-1)));
     svg=api.stage.querySelector('svg');phase=V==='Glimpse'?'wait':'look';t0=performance.now();
     const LIMIT=V==='Glimpse'?LIM+1800:LIM;LIMIT_NOW=LIMIT;
     api.timer(LIMIT,()=>{if(phase!=='show')reveal(false,0)});
-    if(V==='Flicker'){let k=0;const cy=LIM*.6/5,on=Math.round(cy*.42),off=Math.round(cy*.08),seq=[['a',on],['x',off],['b',on],['x',off]],FL=5;const step=()=>{if(phase!=='look')return;if(k>=FL*4){svg.dataset.f='b';api.help('Flashes over. Tap what changed — from memory.');return}if(k%4===0)api.help(`Flash ${k/4+1} of ${FL} — tap the object that changes.`);svg.dataset.f=seq[k%4][0];api.later(step,seq[k%4][1]);k++};step()}
+    if(V==='Flicker'){let k=0;const FL=4,cy=Math.max(700,LIM*.55/FL),on=Math.round(cy*.4),off=Math.round(cy*.1),seq=[['a',on],['x',off],['b',on],['x',off]];const step=()=>{if(phase!=='look')return;if(k>=FL*4){svg.dataset.f='b';api.help('Flashes over. Tap what changed — from memory.');return}if(k%4===0)api.help(`Flash ${k/4+1} of ${FL} — tap the object that changes.`);svg.dataset.f=seq[k%4][0];api.later(step,seq[k%4][1]);k++};step()}
     else if(V==='Glimpse'){svg.dataset.f='a';api.later(()=>{svg.dataset.f='x'},1500);api.later(()=>{svg.dataset.f='b';phase='look';t0=performance.now()},1800)}
     if(V!=='Flicker')api.help(side?'Tap the object that differs, on either side.':'Memorise the first picture. Then tap what changed.');
     api.on(svg,'pointerdown',tap);
@@ -380,13 +396,13 @@ function OFFSET(api){
 
 /* ================= AFTERIMAGE ================= */
 function AFTERIMAGE(api){
-  const r=api.rand,V=api.variant,N=8,{ctx,cv,pos}=canvasIn(api.stage);
+  const r=api.rand,V=api.variant,N=6,{ctx,cv,pos}=canvasIn(api.stage);
   const SH=['circle','square','tri','diamond'];
   const seq=V==='Locate'?['L']:V==='Predict'?['P']:['L','P','F'];
   let i=0,total=0,state;
   const fps=60;
   function sim(){
-    const t=i/(N-1),n=3+Math.floor(i*4/(N-1)),dur=lerp(3,4,t),type=seq[i%seq.length],extra=type==='P'?1:0;
+    const t=i/(N-1),n=3+Math.floor(i*3/(N-1)),dur=lerp(2.6,3.6,t),type=seq[i%seq.length],extra=type==='P'?1:0;
     const cols=shuffle(r,COLS.slice(0,6).concat('#ff8a1f')).slice(0,n);
     const objs=[];
     for(let k=0;k<n;k++){
@@ -429,7 +445,7 @@ function AFTERIMAGE(api){
       st.phase='ask';bg(st.type!=='F');
       if(st.type==='F'){st.objs.forEach(b=>drawShape(ctx,b.sh,b.f[0][0],b.f[0][1],14,b.col));api.help('These are the <b>starting</b> spots. Which shape ended furthest from where it started? Tap it.')}
       else api.help(st.type==='P'?`Where will ${icon(o.sh,o.col)} be <b>1 second</b> after the screen went dark? Tap the spot.`:`Where did ${icon(o.sh,o.col)} end up? Tap the spot.`);
-      api.timer(Math.round(lerp(6000,2500,st.t)),()=>{if(st.phase==='ask')answer(st,null,null)});
+      api.timer(Math.round(lerp(7000,3500,st.t)),()=>{if(st.phase==='ask')answer(st,null,null)});
       return false;
     });
   }
@@ -445,7 +461,7 @@ function AFTERIMAGE(api){
       ctx.strokeStyle='#141414';ctx.lineWidth=4;ctx.beginPath();ctx.arc(o.f[st.end][0],o.f[st.end][1],26,0,7);ctx.stroke();
       pts=best===st.target?100:0;msg=!p?"Time's up — it was the circled one.":pts?'Correct.':'Not that one — it was the circled one.';
     }else{
-      const[tx,ty]=o.f[st.qf],d=Math.hypot(tx-x,ty-y),tol=st.type==='P'?130:110;
+      const[tx,ty]=o.f[st.qf],d=Math.hypot(tx-x,ty-y),tol=st.type==='P'?150:130;
       pts=p?Math.round(100*clamp(1-(d-8)/tol,0,1)):0;
       path(o,st.qf,.45);drawShape(ctx,o.sh,tx,ty,14,o.col);
       if(p){ctx.setLineDash([6,6]);ctx.strokeStyle='#141414';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#141414';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill()}
@@ -461,9 +477,9 @@ function AFTERIMAGE(api){
 /* ================= FREEZE ================= */
 function FREEZE(api){
   const r=api.rand,V=api.variant,{ctx,cv}=canvasIn(api.stage);
-  const mixed=['orbit','clock','pend','orbit','clock','pend'];
+  const mixed=['orbit','clock','pend','orbit','pend'];
   const only=V==='Orbit'?'orbit':V==='Clock'?'clock':V==='Pendulum'?'pend':null;
-  const plan=mixed.map((t,k)=>({type:only||t,h:k/5,open:k===0}));
+  const plan=mixed.map((t,k)=>({type:only||t,h:k/4,open:k===0}));
   let i=0,total=0,errs=[],st;
   function setup(p){
     const s={...p,armed:false};
@@ -480,7 +496,7 @@ function FREEZE(api){
   function round(){
     st=setup(plan[i]);const s=st;hud(s);
     api.help(tip[s.type](s)+' Tap the board or press Space.');
-    if(s.type!=='clock')api.timer(800+Math.round(lerp(6000,3000,s.h)),()=>{if(!s.res)stop(null,true)});
+    if(s.type!=='clock')api.timer(800+Math.round(lerp(7000,4000,s.h)),()=>{if(!s.res)stop(null,true)});
     let start=0;
     api.loop(now=>{
       if(st!==s)return false;
@@ -533,7 +549,7 @@ function FREEZE(api){
       if(s.type==='orbit'){const w=2*Math.PI/(s.P/1000),a=s.a0+w*s.t,d=((s.tgt-a)%(2*Math.PI)+2*Math.PI)%(2*Math.PI),until=d/w,since=(2*Math.PI-d)/w;early=until<since;err=Math.min(until,since)*1000}
       if(s.type==='clock'){s.stopT=Math.min(s.t,s.T+3);err=Math.abs(s.stopT-s.T)*1000;early=s.stopT<s.T}
       if(s.type==='pend'){const w=2*Math.PI/(s.P/1000),p=((w*s.t)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);let bd=9;for(const c of[s.phi,Math.PI-s.phi]){const cc=((c%(2*Math.PI))+2*Math.PI)%(2*Math.PI),dp=((cc-p+3*Math.PI)%(2*Math.PI))-Math.PI;if(Math.abs(dp)<Math.abs(bd))bd=dp}err=Math.abs(bd)/w*1000;early=bd>0}
-      err=Math.round(err);pts=Math.round(100*Math.exp(-err/70));errs.push(err);
+      err=Math.round(err);pts=Math.round(100*Math.exp(-err/85));errs.push(err);
       s.res=err<5?`Perfect! +${pts}`:`${err} ms ${early?'early':'late'} · +${pts}`;
       api.pop(`+${pts}`,e&&e.clientX?e:null,pts>=60?'#1a9e6f':pts>=25?'#c98a00':'#e5322a');
     }
@@ -545,127 +561,107 @@ function FREEZE(api){
   round();
 }
 
-/* ================= PARALLAX ================= */
-function PARALLAX(api){
-  const r=api.rand,V=api.variant,N=8;
+/* ================= CROPPED ================= */
+const CROPS=[
+ {e:'🍓',a:'Strawberry',k:['strawberr']},{e:'🍍',a:'Pineapple',k:['pineapple','ananas']},{e:'🏀',a:'Basketball',k:['basketball']},
+ {e:'🐢',a:'Turtle',k:['turtle','tortoise']},{e:'🌻',a:'Sunflower',k:['sunflower']},{e:'🍕',a:'Pizza',k:['pizza']},
+ {e:'🎸',a:'Guitar',k:['guitar']},{e:'🦒',a:'Giraffe',k:['giraffe']},{e:'🍉',a:'Watermelon',k:['watermelon','melon']},
+ {e:'🐝',a:'Bee',k:['bee','honeybee','bumblebee']},{e:'🌵',a:'Cactus',k:['cactus','cacti']},{e:'🥝',a:'Kiwi',k:['kiwi']},
+ {e:'🍩',a:'Doughnut',k:['donut','doughnut']},{e:'🦓',a:'Zebra',k:['zebra']},{e:'🐯',a:'Tiger',k:['tiger']},
+ {e:'🚗',a:'Car',k:['car','auto']},{e:'⚽',a:'Football',k:['football','soccer']},{e:'🎃',a:'Pumpkin',k:['pumpkin','jack o','jackolantern','jack-o']},
+ {e:'🍔',a:'Burger',k:['burger']},{e:'🌽',a:'Corn',k:['corn','maize']},{e:'🐙',a:'Octopus',k:['octopus']},
+ {e:'🦔',a:'Hedgehog',k:['hedgehog']},{e:'🍌',a:'Banana',k:['banana']},{e:'🍎',a:'Apple',k:['apple']},
+ {e:'🥑',a:'Avocado',k:['avocado']},{e:'🐸',a:'Frog',k:['frog','toad']},{e:'🦜',a:'Parrot',k:['parrot','macaw']},
+ {e:'🐧',a:'Penguin',k:['penguin']},{e:'🍪',a:'Cookie',k:['cookie','biscuit']},{e:'🧀',a:'Cheese',k:['cheese']},
+ {e:'🎂',a:'Birthday cake',k:['cake']},{e:'🚀',a:'Rocket',k:['rocket','spaceship']},{e:'🌍',a:'Earth',k:['earth','globe','world','planet']},
+ {e:'🔥',a:'Fire',k:['fire','flame']},{e:'🍄',a:'Mushroom',k:['mushroom','toadstool','fungus']},{e:'🐞',a:'Ladybird',k:['ladybug','ladybird','beetle']},
+ {e:'🦋',a:'Butterfly',k:['butterfl']},{e:'🥥',a:'Coconut',k:['coconut']},{e:'🍒',a:'Cherries',k:['cherr']},
+ {e:'🦊',a:'Fox',k:['fox']},{e:'🐼',a:'Panda',k:['panda']},{e:'🌈',a:'Rainbow',k:['rainbow']},
+ {e:'⏰',a:'Alarm clock',k:['clock','alarm']},{e:'💡',a:'Light bulb',k:['bulb','lightbulb','lamp']},{e:'🎈',a:'Balloon',k:['balloon']},
+ {e:'🧁',a:'Cupcake',k:['cupcake','muffin','fairy cake']},{e:'🐘',a:'Elephant',k:['elephant']},{e:'🦀',a:'Crab',k:['crab']},
+ {e:'🍋',a:'Lemon',k:['lemon']},{e:'🐳',a:'Whale',k:['whale']}
+];
+function CROPPED(api){
+  const r=api.rand,count=5;
+  const order=api.mode==='daily'?shuffle(rng(4242),[...CROPS.keys()]):shuffle(r,[...CROPS.keys()]);
+  const picks=[...Array(count)].map((_,k)=>CROPS[order[(api.mode==='daily'?(DAYNO-1)*count+k:k)%CROPS.length]]);
+  const LV=[.07,.13,.24,.42,.75],PTS=[100,80,60,40,20],SZ=1600;
   const{ctx}=canvasIn(api.stage);
-  const opts=document.createElement('div');opts.className='opts';api.stage.append(opts);
-  const seq=V==='Closest'?['C']:V==='Imposter'?['I']:V==='Still'?['S']:V==='Race'?['R']:['C','I','S','R'];
-  const L='ABCDEF';
-  let i=0,total=0,q;
-  /* layered landscape: far layers barely move with the camera, near layers move a lot */
-  const hill=(cam,k,base,amp,len,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,400);for(let x=0;x<=400;x+=8){const u=x-cam*k;ctx.lineTo(x,base+amp*Math.sin(u/len)+amp*.5*Math.sin(u/(len*.37)+1.3))}ctx.lineTo(400,400);ctx.fill()};
-  function sky(cam){
-    ctx.fillStyle='#ffe7cc';ctx.fillRect(0,0,400,400);
-    ctx.fillStyle='#ffd08a';ctx.beginPath();ctx.arc(318-cam*.03,78,30,0,7);ctx.fill();
-    ctx.fillStyle='rgba(255,255,255,.75)';[[60,60,.06],[210,105,.1],[330,150,.08]].forEach(([x,y,k])=>{const cx=((x-cam*k)%480+480)%480-40;ctx.beginPath();ctx.ellipse(cx,y,34,11,0,0,7);ctx.ellipse(cx+20,y-7,20,10,0,0,7);ctx.fill()});
-    hill(cam,.12,318,14,60,'#f5c592');hill(cam,.3,352,12,44,'#eca86a');
+  const panel=document.createElement('div');panel.className='cp';api.stage.append(panel);
+  const src=document.createElement('canvas');src.width=src.height=SZ;const sx=src.getContext('2d',{willReadFrequently:true});
+  let i=0,total=0,lv,view,target,focus,mc,over,res=[];
+  const TW='https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/';
+  const code=e=>[...e].map(c=>c.codePointAt(0).toString(16)).filter(h=>h!=='fe0f').join('-');
+  const loadImg=e=>new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';let done=false;const fin=v=>{if(!done){done=true;res(v)}};im.onload=()=>fin(im);im.onerror=()=>fin(null);setTimeout(()=>fin(null),4000);im.src=TW+code(e)+'.svg'});
+  async function paint(e){
+    sx.fillStyle='#fff';sx.fillRect(0,0,SZ,SZ);
+    let im=await loadImg(e);
+    if(im){try{sx.drawImage(im,SZ*.06,SZ*.06,SZ*.88,SZ*.88);sx.getImageData(0,0,1,1)}catch(err){im=null;sx.fillStyle='#fff';sx.fillRect(0,0,SZ,SZ)}}
+    if(!im){sx.font=`${SZ*.8}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;sx.textAlign='center';sx.textBaseline='middle';sx.fillText(e,SZ/2,SZ*.54)}
+    /* pick a detailed spot inside the picture: colour changes nearby, no plain background */
+    const d=sx.getImageData(0,0,SZ,SZ).data,px=(x,y)=>{const o=(y*SZ+x)*4;return[d[o],d[o+1],d[o+2]]},white=c=>c[0]>244&&c[1]>244&&c[2]>244,cands=[];
+    const R=Math.round(SZ*.03);
+    for(let n=0;n<700;n++){
+      const x=Math.floor(lerp(SZ*.18,SZ*.82,r())),y=Math.floor(lerp(SZ*.18,SZ*.82,r()));
+      const ring=[];for(let a=0;a<12;a++)ring.push(px(clamp(x+Math.round(Math.cos(a*.524)*R),0,SZ-1),clamp(y+Math.round(Math.sin(a*.524)*R),0,SZ-1)));
+      const wn=ring.filter(white).length;if(white(px(x,y))||wn>3)continue;
+      const lum=ring.map(c=>c[0]*.3+c[1]*.59+c[2]*.11),m=lum.reduce((s,q)=>s+q,0)/12,v=lum.reduce((s,q)=>s+(q-m)**2,0)/12;
+      cands.push({x,y,v:v*(1-wn*.2)});
+    }
+    cands.sort((a,b)=>b.v-a.v);
+    return cands.length?cands[Math.floor(r()*Math.min(10,cands.length))]:{x:SZ/2,y:SZ/2};
   }
-  function balloon(x,y,o,k,ring){
-    ctx.strokeStyle='rgba(20,20,20,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y+o.s);ctx.quadraticCurveTo(x+4,y+o.s+12,x,y+o.s+22);ctx.stroke();
-    ctx.fillStyle=o.col;ctx.beginPath();ctx.ellipse(x,y,o.s*.9,o.s,0,0,7);ctx.fill();
-    ctx.beginPath();ctx.moveTo(x-4,y+o.s+5);ctx.lineTo(x+4,y+o.s+5);ctx.lineTo(x,y+o.s-1);ctx.fill();
-    ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.ellipse(x-o.s*.35,y-o.s*.4,o.s*.17,o.s*.28,-.5,0,7);ctx.fill();
-    ctx.fillStyle='#141414';ctx.font='800 14px Unbounded,sans-serif';ctx.textAlign='center';ctx.fillText(L[k],x,y-o.s-8);
-    if(ring){ctx.strokeStyle='#141414';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,o.s+9,0,7);ctx.stroke()}
+  const win=f=>{const w=SZ*f;return[clamp(focus.x-w/2,0,SZ-w),clamp(focus.y-w/2,0,SZ-w),w]};
+  function render(){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';const[x,y,w]=view;ctx.drawImage(src,x,y,w,w,0,0,400,400)}
+  function zoomTo(f,ms=450){
+    const from=view.slice(),to=f>=1?[0,0,SZ]:win(f),t0=performance.now(),me=target;
+    api.loop(now=>{if(target!==me)return false;const p=Math.min(1,(now-t0)/ms),e=1-(1-p)**3;
+      view=from.map((v,k)=>v+(to[k]-v)*e);render();return p<1});
   }
-  const sizesFor=(n,zs,t)=>{let sz=[...Array(n)].map(()=>lerp(14,34,r()));
-    if(t>.3){sz.sort((a,b)=>a-b);const zi=[...Array(n).keys()].sort((a,b)=>zs[a]-zs[b]),s2=[];zi.forEach((z,k)=>s2[z]=sz[k]);sz=s2}return sz};
-  function build(){
-    const t=i/(N-1),type=seq[i%seq.length];
-    const Q={type,t,ans:0,limit:Math.round(lerp(8000,4000,t))};
-    if(type==='C'){
-      const n=Q.n=i>3?5:4,g=lerp(.7,.16,t),zs=[1.2];for(let k=1;k<n;k++)zs.push(1.2*(1+g)*(1+r()*1.6));
-      const sz=sizesFor(n,zs,t),xs=shuffle(r,[110,165,220,275,320]).slice(0,n),ys=shuffle(r,[70,125,180,235,285]);
-      Q.o=shuffle(r,[...Array(n).keys()]).map((z,k)=>({z:zs[z],x:xs[k]+(r()-.5)*16,y:ys[k]+(r()-.5)*14,s:sz[z],col:COLS[(k+i)%6],ph:r()*6}));
-      Q.ans=Q.o.findIndex(o=>o.z===1.2);Q.prompt='Which balloon is <b>closest</b> to you? Size can lie — watch how much each one shifts.';
-    }
-    if(type==='S'){
-      const n=Q.n=i>3?5:4,zs=[...Array(n)].map(()=>lerp(1.2,4,r())),sz=sizesFor(n,zs,t),ys=shuffle(r,[70,125,180,235,285]);
-      const still=ri(r,0,n-1),sp=lerp(30,10,t);
-      Q.o=zs.map((z,k)=>{const dir=r()<.5?-1:1,vx=k===still?0:dir*sp*lerp(.8,1.3,r());return{z,vx,x:vx>0?lerp(70,170,r()):vx<0?lerp(230,330,r()):lerp(110,290,r()),y:ys[k],s:sz[k],col:COLS[(k+i)%6],ph:r()*6}});
-      Q.ans=still;Q.prompt='The wind is pushing the balloons and the camera is drifting. One balloon is <b>tethered — not moving at all</b>. Which?';
-    }
-    if(type==='I'){
-      const n=Q.n=i>3?6:5,xs=shuffle(r,[45,110,175,240,305,365]).slice(0,n);
-      Q.o=xs.map(sx=>{const Z=lerp(3.2,12,r());return{Z,X:(sx-200)*Z/200,amp:0,hgt:lerp(1.1,2.3,r())}});
-      Q.ans=ri(r,0,n-1);Q.o[Q.ans].amp=lerp(.75,.3,t)*(r()<.5?-1:1);
-      Q.prompt='The camera is panning. One post is <b>secretly sliding</b> along with it. Check where each one stands on the ground.';
-    }
-    if(type==='R'){
-      const n=Q.n=ri(r,4,5),gap=lerp(.45,.1,t);Q.limit=Math.round(lerp(5000,2500,t));
-      for(let tries=0;tries<600&&!Q.o;tries++){
-        const rs=[...Array(n)].map(()=>({x0:lerp(30,130,r()),v:lerp(55,120,r()),a:(r()-.5)*2*lerp(20,45,t)}));
-        let ok=true;rs.forEach(o=>{const D=370-o.x0,dis=o.v*o.v+2*o.a*D;if(dis<0){ok=false;return}o.T=Math.abs(o.a)<1e-6?D/o.v:(-o.v+Math.sqrt(dis))/o.a;if(o.v+o.a*o.T<15)ok=false});
-        if(!ok)continue;
-        const T=rs.map(o=>o.T).sort((a,b)=>a-b);if(T[1]-T[0]<(tries<400?gap:.08)||T[0]<(tries<400?1.9:1.5))continue;
-        Q.o=rs;Q.ans=rs.findIndex(o=>o.T===T[0]);
-      }
-      Q.prompt='Watch the runners — some speed up, some tire. When the fog drops, pick who crosses the line <b>first</b>.';
-    }
-    return Q;
-  }
-  function frame(Q,tt){
-    const cam=-55*Math.sin(2*Math.PI*tt/2.4);
-    if(Q.type==='C'||Q.type==='S'){
-      sky(cam);
-      Q.o.map((o,k)=>[o,k]).sort((a,b)=>b[0].z-a[0].z).forEach(([o,k])=>{
-        const x=o.x+(cam+(o.vx||0)*tt)*1.2/o.z,y=o.y+3*Math.sin(tt*1.6+o.ph);
-        balloon(x,y,o,k,Q.done&&k===Q.ans)});
-    }
-    if(Q.type==='I'){
-      const H=130,f=200,c2=2*Math.sin(2*Math.PI*tt/3),camH=3.4;
-      ctx.fillStyle='#ffe7cc';ctx.fillRect(0,0,400,H);hill(c2*30,.15,H-10,8,40,'#f3c08c');
-      ctx.fillStyle='#d9e8c8';ctx.fillRect(0,H,400,400-H);
-      ctx.strokeStyle='#c3d7ad';ctx.lineWidth=1.5;ctx.beginPath();for(const Z of[3.2,4,5,6.5,8.5,11,15]){const y=H+camH*f/Z;ctx.moveTo(0,y);ctx.lineTo(400,y)}ctx.stroke();
-      ctx.font='800 14px Unbounded,sans-serif';ctx.textAlign='center';
-      Q.o.map((o,k)=>[o,k]).sort((a,b)=>b[0].Z-a[0].Z).forEach(([o,k])=>{
-        const X=o.X+o.amp*Math.sin(2*Math.PI*tt/3),sc=f/o.Z,x=200+(X-c2)*sc,y=H+camH*sc,h=o.hgt*sc,w=Math.max(4,.22*sc);
-        ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(x,y,w*1.6,w*.45,0,0,7);ctx.fill();
-        ctx.fillStyle='#6b4a32';ctx.fillRect(x-w/2,y-h,w,h);ctx.fillStyle='#ff8a1f';ctx.beginPath();ctx.arc(x,y-h,w*1.3,0,7);ctx.fill();
-        ctx.fillStyle='#141414';ctx.fillText(L[k],x,y-h-w*1.3-6);
-        if(Q.done&&k===Q.ans){ctx.strokeStyle='#141414';ctx.lineWidth=3;ctx.strokeRect(x-w*2,y-h-w*3,w*4,h+w*3.5)}
-      });
-    }
-    if(Q.type==='R'){
-      ctx.fillStyle='#ffe7cc';ctx.fillRect(0,0,400,400);
-      const lane=330/Q.n;
-      for(let k=0;k<12;k++){ctx.fillStyle=k%2?'#141414':'#fff';ctx.fillRect(364,20+k*30,10,30)}
-      ctx.font='800 13px Unbounded,sans-serif';ctx.textAlign='center';
-      Q.o.forEach((o,k)=>{const y=40+lane*(k+.5);ctx.fillStyle=k%2?'#fbdcb9':'#f7d0a6';ctx.fillRect(0,y-lane/2,364,lane);
-        const T=Math.min(tt,o.T),x=Math.min(o.x0+o.v*T+.5*o.a*T*T,369),sp=o.v+o.a*T;
-        ctx.fillStyle='rgba(120,80,40,.18)';for(let d=1;d<=3;d++){ctx.beginPath();ctx.arc(x-d*10-sp*.04*d,y+8,5-d,0,7);ctx.fill()}
-        ctx.fillStyle=COLS[k];ctx.beginPath();ctx.arc(x,y,14,0,7);ctx.fill();ctx.fillStyle=k===2?'#fff':'#141414';ctx.fillText(L[k],x,y+5);
-        if(Q.done&&k===Q.ans&&tt>=o.T){ctx.strokeStyle='#141414';ctx.lineWidth=3;ctx.beginPath();ctx.arc(369,y,22,0,7);ctx.stroke()}});
-      if(!Q.done&&tt>Q.vis){ctx.fillStyle='rgba(255,231,204,.97)';ctx.fillRect(0,0,400,400);ctx.fillStyle='#141414';ctx.font='800 22px Unbounded,sans-serif';ctx.fillText('Who wins?',200,205)}
-    }
-  }
+  const levelMs=()=>Math.round(lerp(12000,7000,i/(count-1)));
   function round(){
-    const Q=q=build();Q.vis=1.4;
-    api.hud(`Round ${i+1} / ${N}`,`${fmt(total)} pts`);api.help(Q.prompt);
-    opts.innerHTML=[...Array(Q.n)].map((_,k)=>`<button data-k="${k}" ${Q.type==='R'?'disabled':''}>${L[k]}</button>`).join('');
-    const arm=()=>{Q.armed=true;opts.querySelectorAll('button').forEach(b=>b.disabled=false);api.timer(Q.limit,()=>answer(Q,-1))};
-    if(Q.type!=='R')arm();
-    let start=0,doneAt=0;
-    api.loop(now=>{
-      if(q!==Q)return false;
-      if(!start)start=now;
-      let tt=(now-start)/1000;
-      if(Q.type==='R'){if(!Q.armed&&tt>Q.vis)arm();if(Q.done){if(!doneAt)doneAt=now;tt=Q.vis+(now-doneAt)/1000*2.2}}
-      frame(Q,tt);
-    });
+    target=picks[i];lv=0;mc=null;over=true;const me=target;
+    ctx.fillStyle='#f4f4f4';ctx.fillRect(0,0,400,400);panel.innerHTML='<div class="msg">Loading picture…</div>';
+    paint(target.e).catch(()=>({x:SZ/2,y:SZ/2})).then(f=>{if(target!==me)return;focus=f;over=false;view=win(LV[0]);render();draw('');tick()});
+    api.hud(`Picture ${i+1} / ${count}`,`${fmt(total)} pts`);
+    api.help('What is this? Type your guess. Every wrong guess — or when the clock runs out — zooms out.');
   }
-  function answer(Q,k){
-    if(Q.done||!Q.armed)return;
-    Q.done=true;const el=api.elapsed();api.timerStop();
-    const ok=k===Q.ans,pts=ok?100+Math.round(50*Math.max(0,1-el/Q.limit)):0;
-    total+=pts;api.mark(pts/150);opts.querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(j===Q.ans)x.className='solid'});
-    if(ok)api.pop(`+${pts}`,null,'#1a9e6f');else api.shake();
-    api.hud(`Round ${i+1} / ${N}`,`${fmt(total)} pts`);
-    api.help(ok?'Correct.':k<0?`Time's up — it was ${L[Q.ans]}.`:`No — it was ${L[Q.ans]}.`);
-    api.later(()=>{i++;i<N?round():api.done(total,`${api.marks.filter(m=>m>0).length}/${N} right`)},Q.type==='R'?2600:1600);
+  function tick(){
+    const me=target;
+    if(mc)return api.timer(9000,()=>{if(me===target&&!over)finishPic(false,0,"Time's up")});
+    api.timer(levelMs(),()=>{if(me===target&&!over)zoomOut('Zooming out…')});
   }
-  api.on(opts,'click',e=>{const b=e.target.closest('button');if(b)answer(q,+b.dataset.k)});
+  function zoomOut(msg){if(lv<LV.length-1){lv++;zoomTo(LV[lv]);draw(msg);tick()}else toMC(msg||'Pick one of these.')}
+  function toMC(msg){const others=shuffle(r,CROPS.filter(c=>c!==target)).slice(0,3).map(c=>c.a);mc=shuffle(r,[target.a,...others]);draw(msg);tick()}
+  function draw(msg){
+    const old=panel.querySelector('#guess')?.value||'';
+    panel.innerHTML=`<div class="dots5">${LV.map((_,k)=>`<i class="${k<=lv?'on':''}"></i>`).join('')}</div><div class="msg" id="cmsg"></div>
+      ${mc?`<div class="mc">${mc.map((a,k)=>`<button data-m="${k}">${esc(a)}</button>`).join('')}</div>`:
+      `<form id="gf"><input id="guess" autocomplete="off" autocapitalize="off" placeholder="What is it?" aria-label="Your guess"><button class="go">Guess · ${PTS[lv]}</button></form>
+      <div class="row"><button id="zoomB" ${lv>=LV.length-1?'disabled':''}>Zoom out</button><button id="mcB">4 choices · 15</button></div>`}`;
+    panel.querySelector('#cmsg').textContent=msg;
+    const g=panel.querySelector('#guess');if(g){g.value=old;if(!window.matchMedia('(pointer:coarse)').matches||old)g.focus()}
+  }
+  function finishPic(ok,p,why){
+    over=true;api.timerStop();total+=p;res.push(ok?(mc?'4 choices':`zoom ${lv+1}`):'✗');api.mark(p/100);
+    zoomTo(1,700);
+    panel.innerHTML=`<div class="ans"><h3>${ok?'Got it!':esc(why||'It was')}</h3><p><b>${esc(target.a)}</b> ${target.e}</p><p><b>+${p}</b></p><button class="go" id="nx">${i+1<count?'Next picture':'See score'}</button></div>`;
+    if(ok)api.pop(`+${p}`,null,'#1a9e6f');else api.shake();
+    api.hud(`Picture ${i+1} / ${count}`,`${fmt(total)} pts`);api.help('');
+    panel.querySelector('#nx').onclick=()=>{i++;i<count?round():api.done(total,res.join(' · '))};
+  }
+  api.on(panel,'submit',e=>{
+    e.preventDefault();if(over)return;const g=panel.querySelector('#guess').value.trim();if(!g)return;
+    if(window.linkMatch(g,target.k))return finishPic(true,PTS[lv]);
+    api.shake();panel.querySelector('#guess').value='';
+    zoomOut(`“${g}” isn't it.`);
+  });
+  api.on(panel,'click',e=>{
+    if(over)return;
+    if(e.target.id==='zoomB')zoomOut('');
+    if(e.target.id==='mcB'&&!mc)toMC('');
+    const m=e.target.closest('[data-m]');if(m&&mc){const ok=mc[+m.dataset.m]===target.a;finishPic(ok,ok?15:0,ok?'':'Not that one')}
+  });
   round();
 }
 
@@ -727,18 +723,18 @@ function LINK(api){
 
 /* ================= registry ================= */
 const GAMES=[
- {id:'offset',name:'OFFSET',col:'#ff5a4e',ink:'#141414',run:OFFSET,max:2000,variants:['Flicker','Glimpse','Side by side'],blurb:'Five quick flashes. Something changed by a few degrees or pixels. Find it.',
-  how:['The picture flashes 5 times between two versions, then stops.','Tap the one object that changed — during the flashes or from memory after.','Round 1 gives you 7 seconds, and every round is shorter (down to 3). Wrong taps cost 25.'],
+ {id:'offset',name:'OFFSET',col:'#ff5a4e',ink:'#141414',run:OFFSET,max:1600,variants:['Flicker','Glimpse','Side by side'],blurb:'Four quick flashes. One shape changed. Spot it before time runs out.',
+  how:['The picture flashes 4 times between two versions, then stops.','Tap the one object that changed — during the flashes or from memory after.','8 rounds. You get 9 seconds at first, a little less each round. Wrong taps cost 25.'],
   svg:'<rect x="14" y="22" width="34" height="34" rx="4"/><rect x="72" y="22" width="34" height="34" rx="4" transform="rotate(14 89 39)"/>'},
- {id:'afterimage',name:'AFTERIMAGE',col:'#7b5cff',ink:'#ffffff',run:AFTERIMAGE,max:800,variants:['Mixed','Locate','Predict'],blurb:'Watch them move. Then they vanish. Where did they go?',
-  how:['Shapes bounce around for a few seconds, then disappear.','Tap where one ended up, predict where it is heading, or pick who drifted furthest.','You get 6 seconds to answer, less each round. The closer your tap, the more points.'],
+ {id:'afterimage',name:'AFTERIMAGE',col:'#7b5cff',ink:'#ffffff',run:AFTERIMAGE,max:600,variants:['Mixed','Locate','Predict'],blurb:'Watch them move. Then they vanish. Where did they go?',
+  how:['Shapes bounce around for a few seconds, then disappear.','Tap where one ended up, predict where it is heading, or pick who drifted furthest.','6 rounds, 7 seconds to answer (less each round). The closer your tap, the more points.'],
   svg:'<path d="M14 66 C40 10, 70 80, 96 26" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="6 7"/><circle cx="98" cy="24" r="12"/>'},
- {id:'freeze',name:'FREEZE',col:'#38bdf8',ink:'#141414',run:FREEZE,max:600,variants:['Mixed','Orbit','Clock','Pendulum'],blurb:'Stop it on the exact moment. Then do it blind.',
-  how:['Six stops: a spinning needle, a ticking clock, a swinging pendulum.','Tap or press Space at the perfect moment.','After the first stop the moving part hides in a grey zone, and the timer gets shorter. Feel the rhythm.'],
+ {id:'freeze',name:'FREEZE',col:'#38bdf8',ink:'#141414',run:FREEZE,max:500,variants:['Mixed','Orbit','Clock','Pendulum'],blurb:'Stop it on the exact moment. Then do it blind.',
+  how:['Five stops: a spinning needle, a ticking clock, a swinging pendulum.','Tap or press Space at the perfect moment.','After the first stop the moving part hides in a grey zone, and the timer gets shorter. Feel the rhythm.'],
   svg:'<circle cx="60" cy="44" r="32" fill="none" stroke="currentColor" stroke-width="6"/><path d="M60 12 A32 32 0 0 1 92 44" fill="none" stroke="currentColor" stroke-width="12" opacity=".45"/><line x1="60" y1="44" x2="84" y2="24" stroke="currentColor" stroke-width="5"/><circle cx="60" cy="44" r="6"/>'},
- {id:'parallax',name:'PARALLAX',col:'#ff8a1f',ink:'#141414',run:PARALLAX,max:1200,variants:['Mixed','Closest','Imposter','Still','Race'],blurb:'Your eyes will lie. Which is closest? Which is still? Who wins?',
-  how:['The nearest balloon shifts most when the camera drifts — size can lie.','Spot the tethered balloon, or the post sliding with the camera.','Predict a race winner after the fog falls. Every answer is against the clock.'],
-  svg:'<rect x="16" y="20" width="10" height="60"/><rect x="54" y="38" width="7" height="42"/><rect x="88" y="52" width="5" height="28"/><line x1="4" y1="80" x2="116" y2="80" stroke="currentColor" stroke-width="4"/>'},
+ {id:'cropped',name:'CROPPED',col:'#ff8a1f',ink:'#141414',run:CROPPED,max:500,variants:['Quick five'],blurb:'An insanely zoomed-in crop. What is it? Guess early for big points.',
+  how:['You see a tiny, zoomed-in piece of a picture.','Type what it is. Each wrong guess — or the clock running out — zooms out.','First zoom is worth 100, last is 20. Stuck? Take 4 choices for 15.'],
+  svg:'<rect x="10" y="10" width="64" height="64" rx="6" fill="none" stroke="currentColor" stroke-width="5"/><rect x="30" y="30" width="24" height="24" rx="3"/><circle cx="92" cy="58" r="16" fill="none" stroke="currentColor" stroke-width="6"/><line x1="103" y1="70" x2="116" y2="84" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>'},
  {id:'link',name:'LINK',col:'#ff7ac0',ink:'#141414',run:LINK,max:300,variants:['Quick five'],blurb:'Five words. One hidden thread. Name it in as few clues as you can.',
   how:['You start with 2 words. Type what links them for 100 pts.','Each clue has a timer. When it runs out — or you guess wrong — another word appears and the link is worth 20 less.','Stuck? Use a hint (−20) or ask for 4 choices.'],
   svg:'<circle cx="60" cy="42" r="9"/><circle cx="18" cy="18" r="8"/><circle cx="102" cy="18" r="8"/><circle cx="18" cy="70" r="8"/><circle cx="102" cy="70" r="8"/><path d="M18 18 L60 42 L102 18 M18 70 L60 42 L102 70" stroke="currentColor" stroke-width="4" fill="none"/>'}
@@ -802,7 +798,7 @@ function hub(){
 /* ================= leaderboard ================= */
 let bGame='all',bRange='today',bData=null,bLoading=false;
 function boardChips(){
-  $('#bGames').innerHTML=[['all','All five']].concat(GAMES.map(g=>[g.id,g.name])).map(([id,n])=>`<button data-bg="${id}" class="${bGame===id?'on':''}">${n}</button>`).join('');
+  $('#bGames').innerHTML=[['all',`All ${GAMES.length}`]].concat(GAMES.map(g=>[g.id,g.name])).map(([id,n])=>`<button data-bg="${id}" class="${bGame===id?'on':''}">${n}</button>`).join('');
   $('#bRange').innerHTML=(bGame==='all'?[['today',`Today · #${DAYNO}`]]:[['today',`Today · #${DAYNO}`],['best','All-time best']]).map(([id,n])=>`<button data-br="${id}" class="${bRange===id?'on':''}">${n}</button>`).join('');
 }
 async function boardLoad(){
@@ -870,13 +866,13 @@ function makeApi(seed){
     on:(el,ev,f,o)=>{el.addEventListener(ev,f,o);offs.push(()=>el.removeEventListener(ev,f,o))},
     mark:qv=>api.marks.push(clamp(qv,0,1)),
     timer:(ms,onEnd)=>{api.timerStop();const me={on:true,t0:performance.now(),ms};tm=me;const box=$('#tbar'),bar=box.firstChild,lab=$('#tlab');box.hidden=false;
-      api.loop(now=>{if(tm!==me||!me.on)return false;const left=Math.max(0,ms-(now-me.t0));bar.style.width=(left/ms*100)+'%';bar.classList.toggle('low',left<Math.min(3000,ms*.35));lab.textContent=(left/1000).toFixed(1)+'s';
+      api.loop(now=>{if(tm!==me||!me.on)return false;const left=Math.max(0,ms-(now-me.t0));bar.style.width=(left/ms*100)+'%';bar.classList.toggle('low',left<Math.min(3000,ms*.35));const sec=Math.ceil(left/1000);if(sec<=3&&sec>0&&sec!==me.last){me.last=sec;sfx('tick')}lab.textContent=(left/1000).toFixed(1)+'s';
         if(left<=0){me.on=false;onEnd();return false}})},
     timerStop:()=>{if(tm)tm.on=false},
     elapsed:()=>tm?performance.now()-tm.t0:0,
-    pop:(txt,e,col)=>{const st=$('#stage'),b=st.getBoundingClientRect(),p=document.createElement('span');p.className='pop';p.textContent=txt;p.style.color=col;
+    pop:(txt,e,col)=>{sfx(col==='#e5322a'?'bad':col==='#1a9e6f'?'good':'tap');const st=$('#stage'),b=st.getBoundingClientRect(),p=document.createElement('span');p.className='pop';p.textContent=txt;p.style.color=col;
       p.style.left=(e?e.clientX-b.left:b.width/2)+'px';p.style.top=(e?e.clientY-b.top:b.height*.4)+'px';st.append(p);setTimeout(()=>p.remove(),950)},
-    shake:()=>{const st=$('#stage');st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash')},
+    shake:()=>{sfx('bad');const st=$('#stage');st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash')},
     done:(score,line)=>{alive&&finish(score,line,api.marks)}
   };
   kill=()=>{alive=false;$('#tbar').hidden=true;timers.forEach(clearTimeout);offs.forEach(x=>x());ROS.splice(0).forEach(o=>o.disconnect())};
@@ -906,7 +902,7 @@ function start(){
   G.run(makeApi(seed));
 }
 const emoji=m=>m.map(q=>q>=.75?'🟩':q>=.35?'🟨':q>0?'🟧':'⬛').join('');
-function finish(score,line,marks){
+function finish(score,line,marks){sfx('end');
   const s=gs(G.id),first=mode==='daily'&&s.daily[TODAY]==null;
   s.plays++;const nb=score>s.best;if(nb)s.best=score;if(first)s.daily[TODAY]=score;
   s.runs.push({s:score,d:TODAY});s.runs.sort((a,b)=>b.s-a.s);s.runs=s.runs.slice(0,10);save();
@@ -931,6 +927,8 @@ document.addEventListener('submit',e=>{const f=e.target.closest('[data-nf]');if(
   f.querySelector('button').textContent='Saved ✓';if(view==='board')boardDraw();if(view==='hub')hub()});
 $('#modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;mode=b.dataset.mode;variant=G.variants[0];intro()});
 $('#variants').addEventListener('click',e=>{const b=e.target.closest('[data-var]');if(!b)return;variant=b.dataset.var;intro()});
+const muteLbl=()=>{$('#mute').textContent=S.mute?'♪ Off':'♪ On'};muteLbl();
+$('#mute').addEventListener('click',()=>{S.mute=!S.mute;save();muteLbl();sfx('tap')});
 $('#gBoard').addEventListener('click',e=>{e.preventDefault();bGame=G.id;bRange='today';location.hash='leaderboard'});
 function route(){
   stopGame();
